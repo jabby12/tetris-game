@@ -1,272 +1,528 @@
 <!DOCTYPE html>
-<html>
+<html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>俄罗斯方块</title>
-    <style>
-        body {
-            margin: 0;
-            background-color: #1a2639;
-            font-family: Arial, sans-serif;
-        }
-        .game-container {
-            display: flex;
-            flex-direction: row;
-            gap: 20px;
-            justify-content: center;
-            align-items: flex-start;
-            padding: 20px;
-        }
-        .game-info {
-            background: #2c3e50;
-            padding: 20px;
-            border: 2px solid #34495e;
-            width: 200px;
-            color: #ecf0f1;
-        }
-        canvas {
-            border: 2px solid #34495e;
-            background-color: #2c3e50;
-        }
-        .next-piece {
-            width: 120px;
-            height: 120px;
-            border: 1px solid #34495e;
-            margin: 10px 0;
-        }
-        .button {
-            background-color: #3498db;
-            color: white;
-            border: none;
-            padding: 10px 20px;
-            cursor: pointer;
-            width: 100%;
-            margin: 5px 0;
-        }
-        .game-over-overlay {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: rgba(0, 0, 0, 0.8);
-            z-index: 1000;
-            justify-content: center;
-            align-items: center;
-        }
-        .game-over-content {
-            background: #2c3e50;
-            padding: 30px;
-            border-radius: 10px;
-            text-align: center;
-            color: #ecf0f1;
-            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
-            min-width: 300px;
-            position: relative;
-            animation: slideIn 0.5s ease-out;
-        }
-        @keyframes slideIn {
-            from {
-                transform: translateY(-100px);
-                opacity: 0;
-            }
-            to {
-                transform: translateY(0);
-                opacity: 1;
-            }
-        }
-        .game-over-content h2 {
-            margin: 0 0 20px 0;
-            color: #e74c3c;
-            font-size: 28px;
-        }
-        .final-score {
-            font-size: 24px;
-            margin: 20px 0;
-            color: #f1c40f;
-        }
-        .game-stats {
-            margin: 20px 0;
-            padding: 15px;
-            background: #34495e;
-            border-radius: 5px;
-        }
-        .game-stats div {
-            margin: 10px 0;
-            font-size: 16px;
-        }
-        .game-over-buttons {
-            display: flex;
-            gap: 10px;
-            justify-content: center;
-            margin-top: 20px;
-        }
-        .game-over-button {
-            padding: 10px 20px;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            font-size: 16px;
-            transition: transform 0.2s;
-        }
-        .game-over-button:hover {
-            transform: scale(1.05);
-        }
-        .restart-button {
-            background: #2ecc71;
-            color: white;
-        }
-        .menu-button {
-            background: #3498db;
-            color: white;
-        }
-        .mobile-controls {
-            display: none;
-            position: fixed;
-            bottom: 20px;
-            left: 0;
-            right: 0;
-            padding: 10px;
-            text-align: center;
-            z-index: 100;
-        }
-        .mobile-controls button {
-            width: 60px;
-            height: 60px;
-            margin: 5px;
-            border: none;
-            border-radius: 50%;
-            background: rgba(52, 152, 219, 0.8);
-            color: white;
-            font-size: 24px;
-            touch-action: manipulation;
-            -webkit-tap-highlight-color: transparent;
-        }
-        .mobile-controls button:active {
-            background: rgba(41, 128, 185, 0.9);
-            transform: scale(0.95);
-        }
-        .direction-controls {
-            margin-bottom: 10px;
-        }
-        @media (max-width: 768px) {
-            .mobile-controls {
-                display: block;
-            }
-            .game-container {
-                margin-bottom: 180px;
-            }
-        }
-        .mobile-instructions {
-            display: none;
-            background: rgba(44, 62, 80, 0.9);
-            color: #ecf0f1;
-            padding: 10px;
-            border-radius: 8px;
-            margin: 10px auto;
-            max-width: 300px;
-            font-size: 14px;
-            text-align: left;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>墨智AI — 一线自媒体AI写作平台</title>
+  <meta name="description" content="墨智AI，专为一线自媒体创作者打造的AI写作系统。智能生成爆款内容，多平台一键适配，助力创作者效率提升10倍。" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --brand: #6C3BFF;
+      --brand-light: #8B5CF6;
+      --brand-dark: #4C1D95;
+      --accent: #F59E0B;
+      --accent2: #10B981;
+      --bg: #0A0A0F;
+      --bg2: #12121A;
+      --bg3: #1A1A28;
+      --text: #F1F0FF;
+      --text-muted: #9C96C8;
+      --border: rgba(108,59,255,0.25);
+      --card-bg: rgba(26,26,40,0.8);
+      --radius: 16px;
+      --radius-sm: 8px;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'PingFang SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
 
-        .mobile-instructions h3 {
-            margin: 0 0 10px 0;
-            color: #3498db;
-            text-align: center;
-        }
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 48px;
+      background: rgba(10,10,15,0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo {
+      font-size: 22px; font-weight: 800; letter-spacing: -0.5px;
+      background: linear-gradient(135deg, #A78BFA, #6C3BFF);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .nav-links { display: flex; gap: 32px; }
+    .nav-links a { color: var(--text-muted); text-decoration: none; font-size: 15px; transition: color .2s; }
+    .nav-links a:hover { color: var(--text); }
+    .nav-cta {
+      background: linear-gradient(135deg, var(--brand), var(--brand-light));
+      color: #fff; border: none; padding: 10px 24px; border-radius: 50px;
+      font-size: 15px; font-weight: 600; cursor: pointer; text-decoration: none;
+      transition: opacity .2s, transform .2s;
+    }
+    .nav-cta:hover { opacity: .85; transform: translateY(-1px); }
 
-        .mobile-instructions ul {
-            margin: 0;
-            padding-left: 20px;
-            list-style-type: none;
-        }
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 120px 24px 80px;
+      position: relative; overflow: hidden;
+    }
+    .hero-glow {
+      position: absolute; width: 700px; height: 700px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(108,59,255,0.18) 0%, transparent 70%);
+      top: 50%; left: 50%; transform: translate(-50%, -55%); pointer-events: none;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(108,59,255,0.12); border: 1px solid var(--border);
+      border-radius: 50px; padding: 6px 16px; font-size: 13px; color: #A78BFA;
+      margin-bottom: 28px;
+    }
+    .hero-badge span { width: 7px; height: 7px; border-radius: 50%; background: var(--accent2); animation: pulse 2s infinite; display: inline-block; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+    h1 {
+      font-size: clamp(36px, 6vw, 72px);
+      font-weight: 900; line-height: 1.1; letter-spacing: -1.5px;
+      max-width: 900px; margin-bottom: 24px;
+    }
+    h1 .grad {
+      background: linear-gradient(135deg, #A78BFA 0%, #6C3BFF 40%, #EC4899 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero-sub {
+      font-size: clamp(16px, 2vw, 20px); color: var(--text-muted);
+      max-width: 600px; margin-bottom: 44px; line-height: 1.7;
+    }
+    .hero-btns { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--brand), #EC4899);
+      color: #fff; border: none; padding: 16px 40px; border-radius: 50px;
+      font-size: 17px; font-weight: 700; cursor: pointer; text-decoration: none;
+      box-shadow: 0 8px 32px rgba(108,59,255,0.4); transition: all .25s;
+      display: inline-block;
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(108,59,255,0.55); }
+    .btn-secondary {
+      background: transparent; color: var(--text);
+      border: 1.5px solid var(--border); padding: 16px 40px; border-radius: 50px;
+      font-size: 17px; font-weight: 600; cursor: pointer; text-decoration: none;
+      transition: all .25s; display: inline-block;
+    }
+    .btn-secondary:hover { border-color: var(--brand-light); background: rgba(108,59,255,0.08); }
+    .hero-stats {
+      display: flex; gap: 48px; margin-top: 72px; flex-wrap: wrap; justify-content: center;
+    }
+    .stat { text-align: center; }
+    .stat-num { font-size: 32px; font-weight: 800; background: linear-gradient(135deg, #A78BFA, #6C3BFF); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .stat-label { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
 
-        .mobile-instructions li {
-            margin: 5px 0;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
+    /* ── SECTION COMMON ── */
+    section { padding: 100px 24px; }
+    .section-tag {
+      display: inline-block; background: rgba(108,59,255,0.12);
+      border: 1px solid var(--border); border-radius: 50px;
+      padding: 5px 16px; font-size: 13px; color: #A78BFA;
+      margin-bottom: 16px; letter-spacing: .5px;
+    }
+    h2 { font-size: clamp(28px, 4vw, 48px); font-weight: 800; letter-spacing: -1px; margin-bottom: 16px; }
+    .section-desc { color: var(--text-muted); font-size: 17px; max-width: 560px; margin: 0 auto 64px; }
+    .centered { text-align: center; }
+    .container { max-width: 1160px; margin: 0 auto; }
 
-        .mobile-instructions .gesture-icon {
-            color: #f1c40f;
-            font-size: 16px;
-            min-width: 20px;
-        }
+    /* ── FEATURES ── */
+    #features { background: var(--bg2); }
+    .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+    .feat-card {
+      background: var(--card-bg); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 32px;
+      transition: border-color .25s, transform .25s; backdrop-filter: blur(8px);
+    }
+    .feat-card:hover { border-color: var(--brand-light); transform: translateY(-4px); }
+    .feat-icon { width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 24px; margin-bottom: 20px; }
+    .feat-card h3 { font-size: 18px; font-weight: 700; margin-bottom: 10px; }
+    .feat-card p { font-size: 14px; color: var(--text-muted); line-height: 1.7; }
 
-        @media (max-width: 768px) {
-            .pc-controls {
-                display: none;
-            }
-            .mobile-instructions {
-                display: block;
-            }
-        }
-    </style>
+    /* ── HOW IT WORKS ── */
+    .steps { display: flex; gap: 0; align-items: flex-start; flex-wrap: wrap; justify-content: center; position: relative; }
+    .step { text-align: center; flex: 1; min-width: 180px; max-width: 220px; padding: 0 16px; position: relative; }
+    .step:not(:last-child)::after { content: '→'; position: absolute; top: 22px; right: -12px; font-size: 24px; color: var(--brand); opacity: .5; }
+    .step-num {
+      width: 56px; height: 56px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--brand), var(--brand-light));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; font-weight: 800; margin: 0 auto 16px;
+      box-shadow: 0 4px 20px rgba(108,59,255,0.4);
+    }
+    .step h3 { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+    .step p { font-size: 13px; color: var(--text-muted); }
+
+    /* ── PRICING ── */
+    #pricing { background: var(--bg2); }
+    .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; max-width: 1000px; margin: 0 auto; }
+    .pricing-card {
+      background: var(--card-bg); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 40px 36px;
+      transition: all .25s; position: relative; overflow: hidden;
+    }
+    .pricing-card.popular { border-color: var(--brand); background: linear-gradient(160deg, rgba(108,59,255,0.15), rgba(26,26,40,0.9)); }
+    .popular-badge {
+      position: absolute; top: 20px; right: 20px;
+      background: linear-gradient(135deg, var(--brand), #EC4899);
+      color: #fff; font-size: 11px; font-weight: 700; letter-spacing: .5px;
+      padding: 4px 12px; border-radius: 50px; text-transform: uppercase;
+    }
+    .pricing-card:hover { transform: translateY(-4px); box-shadow: 0 16px 48px rgba(108,59,255,0.2); }
+    .plan-name { font-size: 14px; font-weight: 600; color: var(--text-muted); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px; }
+    .plan-price { display: flex; align-items: baseline; gap: 4px; margin-bottom: 8px; }
+    .price-num { font-size: 52px; font-weight: 900; background: linear-gradient(135deg, #A78BFA, #6C3BFF); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .price-unit { font-size: 16px; color: var(--text-muted); }
+    .plan-desc { font-size: 14px; color: var(--text-muted); margin-bottom: 28px; padding-bottom: 28px; border-bottom: 1px solid var(--border); }
+    .plan-features { list-style: none; margin-bottom: 32px; }
+    .plan-features li { display: flex; align-items: center; gap: 10px; font-size: 14px; padding: 7px 0; }
+    .plan-features li::before { content: '✓'; color: var(--accent2); font-weight: 800; font-size: 15px; flex-shrink: 0; }
+    .plan-features li.no::before { content: '✕'; color: #475569; }
+    .plan-features li.no { color: #475569; }
+    .btn-plan { width: 100%; padding: 14px; border-radius: 50px; font-size: 15px; font-weight: 700; cursor: pointer; text-decoration: none; text-align: center; display: block; transition: all .25s; border: none; }
+    .btn-plan-primary { background: linear-gradient(135deg, var(--brand), #EC4899); color: #fff; box-shadow: 0 6px 24px rgba(108,59,255,0.4); }
+    .btn-plan-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 32px rgba(108,59,255,0.55); }
+    .btn-plan-outline { background: transparent; color: var(--text); border: 1.5px solid var(--border) !important; }
+    .btn-plan-outline:hover { border-color: var(--brand-light) !important; background: rgba(108,59,255,0.08); }
+
+    /* ── TESTIMONIALS ── */
+    .testi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
+    .testi-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px; }
+    .testi-stars { color: var(--accent); font-size: 15px; margin-bottom: 14px; }
+    .testi-text { font-size: 14px; color: var(--text-muted); line-height: 1.8; margin-bottom: 20px; font-style: italic; }
+    .testi-author { display: flex; align-items: center; gap: 12px; }
+    .testi-avatar { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, var(--brand), #EC4899); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px; }
+    .testi-name { font-size: 14px; font-weight: 700; }
+    .testi-role { font-size: 12px; color: var(--text-muted); }
+
+    /* ── FAQ ── */
+    #faq { background: var(--bg2); }
+    .faq-list { max-width: 720px; margin: 0 auto; }
+    .faq-item { border: 1px solid var(--border); border-radius: var(--radius-sm); margin-bottom: 12px; overflow: hidden; }
+    .faq-q {
+      width: 100%; padding: 20px 24px; background: var(--card-bg);
+      border: none; color: var(--text); font-size: 15px; font-weight: 600;
+      text-align: left; cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+      transition: background .2s;
+    }
+    .faq-q:hover { background: rgba(108,59,255,0.08); }
+    .faq-q .arrow { transition: transform .25s; font-size: 18px; color: var(--brand-light); }
+    .faq-q.open .arrow { transform: rotate(180deg); }
+    .faq-a { display: none; padding: 0 24px 20px; font-size: 14px; color: var(--text-muted); line-height: 1.8; background: var(--card-bg); }
+    .faq-a.show { display: block; }
+
+    /* ── CTA BANNER ── */
+    .cta-banner {
+      background: linear-gradient(135deg, rgba(108,59,255,0.25), rgba(236,72,153,0.15));
+      border: 1px solid var(--border); border-radius: 24px;
+      padding: 72px 48px; text-align: center; margin: 0 auto;
+      max-width: 800px;
+    }
+    .cta-banner h2 { font-size: 36px; margin-bottom: 16px; }
+    .cta-banner p { color: var(--text-muted); font-size: 17px; margin-bottom: 36px; }
+
+    /* ── FOOTER ── */
+    footer { background: var(--bg); border-top: 1px solid var(--border); padding: 48px 24px; text-align: center; }
+    .footer-logo { font-size: 20px; font-weight: 800; background: linear-gradient(135deg, #A78BFA, #6C3BFF); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 16px; }
+    .footer-links { display: flex; gap: 24px; justify-content: center; flex-wrap: wrap; margin-bottom: 24px; }
+    .footer-links a { color: var(--text-muted); text-decoration: none; font-size: 14px; transition: color .2s; }
+    .footer-links a:hover { color: var(--text); }
+    .footer-copy { font-size: 13px; color: #4B4668; }
+
+    @media (max-width: 768px) {
+      nav { padding: 16px 20px; }
+      .nav-links { display: none; }
+      section { padding: 72px 16px; }
+      .hero { padding: 100px 16px 64px; }
+      .cta-banner { padding: 48px 24px; }
+      .step:not(:last-child)::after { display: none; }
+      .steps { gap: 32px; }
+    }
+  </style>
 </head>
 <body>
-    <div class="game-container">
-        <canvas id="tetris" width="300" height="600"></canvas>
-        <div class="game-info">
-            <h2>游戏信息</h2>
-            <p>分数: <span id="score">0</span></p>
-            <p>等级: <span id="level">1</span></p>
-            <p>下一个方块:</p>
-            <canvas id="nextPiece" class="next-piece" width="120" height="120"></canvas>
-            <button id="restartButton" class="button">重新开始</button>
-            
-            <!-- PC端操作说明 -->
-            <div class="pc-controls">
-                <p>操作说明:</p>
-                <ul>
-                    <li>←→: 左右移动</li>
-                    <li>↑: 旋转</li>
-                    <li>↓: 加速下落</li>
-                    <li>空格: 暂停</li>
-                </ul>
-            </div>
-            
-            <!-- 移动端操作说明 -->
-            <div class="mobile-instructions">
-                <h3>触屏操作说明</h3>
-                <ul>
-                    <li><span class="gesture-icon">←→</span> 左右滑动移动方块</li>
-                    <li><span class="gesture-icon">↑</span> 上滑旋转方块</li>
-                    <li><span class="gesture-icon">↓</span> 下滑快速下落</li>
-                    <li><span class="gesture-icon">⊙</span> 点击按钮控制</li>
-                </ul>
-            </div>
-        </div>
-    </div>
 
-    <div class="mobile-controls">
-        <div class="direction-controls">
-            <button id="rotateBtn">↻</button>
-            <button id="leftBtn">←</button>
-            <button id="rightBtn">→</button>
-            <button id="downBtn">↓</button>
-        </div>
-    </div>
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">墨智AI</div>
+  <div class="nav-links">
+    <a href="#features">功能特性</a>
+    <a href="#howitworks">使用方式</a>
+    <a href="#pricing">价格方案</a>
+    <a href="#faq">常见问题</a>
+  </div>
+  <a href="order.html" class="nav-cta">立即订购</a>
+</nav>
 
-    <!-- 游戏结束界面 -->
-    <div class="game-over-overlay">
-        <div class="game-over-content">
-            <h2>游戏结束</h2>
-            <div class="final-score">得分: <span id="finalScore">0</span></div>
-            <div class="game-stats">
-                <div>消除行数: <span id="finalLines">0</span></div>
-                <div>达到等级: <span id="finalLevel">1</span></div>
-                <div>游戏时长: <span id="gameTime">00:00</span></div>
-            </div>
-            <div class="game-over-buttons">
-                <button class="game-over-button restart-button" id="gameOverRestartBtn">再玩一次</button>
-                <button class="game-over-button menu-button" id="gameOverMenuBtn">返回菜单</button>
-            </div>
-        </div>
-    </div>
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-badge"><span></span> 已服务 12,000+ 自媒体创作者</div>
+  <h1>一线自媒体的<br/><span class="grad">AI写作神器</span></h1>
+  <p class="hero-sub">墨智AI专为自媒体创作者打造，10秒生成爆款内容，多平台一键适配，让你的创作效率提升10倍，粉丝增长倍速。</p>
+  <div class="hero-btns">
+    <a href="order.html" class="btn-primary">免费试用7天 →</a>
+    <a href="#features" class="btn-secondary">了解更多</a>
+  </div>
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-num">10x</div><div class="stat-label">创作效率提升</div></div>
+    <div class="stat"><div class="stat-num">50+</div><div class="stat-label">适配内容平台</div></div>
+    <div class="stat"><div class="stat-num">12,000+</div><div class="stat-label">活跃创作者</div></div>
+    <div class="stat"><div class="stat-num">98%</div><div class="stat-label">用户续费率</div></div>
+  </div>
+</section>
 
-    <script src="game.js"></script>
+<!-- FEATURES -->
+<section id="features">
+  <div class="container">
+    <div class="centered">
+      <div class="section-tag">✦ 核心功能</div>
+      <h2>专为自媒体设计的<br/>强大AI写作功能</h2>
+      <p class="section-desc">从选题策划到内容发布，墨智AI覆盖创作全流程，让每篇内容都有机会成为爆款。</p>
+    </div>
+    <div class="features-grid">
+      <div class="feat-card">
+        <div class="feat-icon" style="background:rgba(108,59,255,0.15)">⚡</div>
+        <h3>爆款内容生成</h3>
+        <p>输入关键词或主题，AI秒速生成高质量文章，自动匹配平台调性，每篇都是潜在爆款。</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon" style="background:rgba(16,185,129,0.15)">📱</div>
+        <h3>多平台一键适配</h3>
+        <p>微信公众号、小红书、抖音、微博、B站……一次创作，自动转化为各平台最优格式。</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon" style="background:rgba(245,158,11,0.15)">🔍</div>
+        <h3>智能SEO优化</h3>
+        <p>实时分析热搜趋势，自动嵌入高权重关键词，让你的内容在搜索结果中脱颖而出。</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon" style="background:rgba(236,72,153,0.15)">🛡️</div>
+        <h3>原创度检测</h3>
+        <p>内置AI原创性检测引擎，确保每篇内容100%通过平台审核，彻底告别降权风险。</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon" style="background:rgba(59,130,246,0.15)">📊</div>
+        <h3>数据智能分析</h3>
+        <p>深度分析阅读量、互动率、粉丝增长趋势，告诉你什么内容最受欢迎，精准指导下一步创作。</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon" style="background:rgba(167,139,250,0.15)">🚀</div>
+        <h3>批量内容矩阵</h3>
+        <p>一键批量生成一整周的内容计划，账号矩阵运营不再是难题，轻松管理多个账号。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="howitworks">
+  <div class="container">
+    <div class="centered">
+      <div class="section-tag">✦ 使用流程</div>
+      <h2>3步开始你的AI创作之旅</h2>
+      <p class="section-desc">极简操作，零门槛上手，让每位创作者都能驾驭AI的力量。</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <h3>输入主题</h3>
+        <p>填写内容主题、目标受众和平台，墨智AI理解你的需求。</p>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <h3>AI智能生成</h3>
+        <p>AI在10秒内生成完整文章，包含标题、正文、标签和配图建议。</p>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <h3>编辑并发布</h3>
+        <p>一键适配目标平台格式，直接复制发布，或通过API自动推送。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing">
+  <div class="container">
+    <div class="centered">
+      <div class="section-tag">✦ 价格方案</div>
+      <h2>透明定价，按需选择</h2>
+      <p class="section-desc">所有方案均包含7天免费试用，无需绑定信用卡，随时取消。</p>
+    </div>
+    <div class="pricing-grid">
+      <div class="pricing-card">
+        <div class="plan-name">入门版</div>
+        <div class="plan-price">
+          <span class="price-num">299</span><span class="price-unit">元/月</span>
+        </div>
+        <div class="plan-desc">适合刚起步的个人创作者，快速体验AI写作的魔力。</div>
+        <ul class="plan-features">
+          <li>每月生成 100 篇文章</li>
+          <li>适配 10 个主流平台</li>
+          <li>基础SEO关键词优化</li>
+          <li>原创度一键检测</li>
+          <li>标准客服支持</li>
+          <li class="no">批量内容矩阵</li>
+          <li class="no">数据深度分析</li>
+          <li class="no">API接口调用</li>
+        </ul>
+        <a href="order.html?plan=starter" class="btn-plan btn-plan-outline">免费试用 7 天</a>
+      </div>
+
+      <div class="pricing-card popular">
+        <div class="popular-badge">最受欢迎</div>
+        <div class="plan-name">专业版</div>
+        <div class="plan-price">
+          <span class="price-num">699</span><span class="price-unit">元/月</span>
+        </div>
+        <div class="plan-desc">适合成长期创作者，全面释放AI创作潜能。</div>
+        <ul class="plan-features">
+          <li>每月生成 500 篇文章</li>
+          <li>适配 50+ 全平台</li>
+          <li>智能SEO深度优化</li>
+          <li>原创度检测 + 优化建议</li>
+          <li>批量内容矩阵生成</li>
+          <li>数据智能分析面板</li>
+          <li>优先客服支持</li>
+          <li class="no">API接口调用</li>
+        </ul>
+        <a href="order.html?plan=pro" class="btn-plan btn-plan-primary">免费试用 7 天</a>
+      </div>
+
+      <div class="pricing-card">
+        <div class="plan-name">旗舰版</div>
+        <div class="plan-price">
+          <span class="price-num">1499</span><span class="price-unit">元/月</span>
+        </div>
+        <div class="plan-desc">适合MCN机构与企业，多账号管理与私有化部署。</div>
+        <ul class="plan-features">
+          <li>无限量文章生成</li>
+          <li>适配 50+ 全平台</li>
+          <li>企业级SEO策略优化</li>
+          <li>原创度检测 + 自动润色</li>
+          <li>批量内容矩阵生成</li>
+          <li>数据智能分析面板</li>
+          <li>API接口全量调用</li>
+          <li>专属客户成功顾问</li>
+        </ul>
+        <a href="order.html?plan=enterprise" class="btn-plan btn-plan-outline">免费试用 7 天</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials">
+  <div class="container">
+    <div class="centered">
+      <div class="section-tag">✦ 用户评价</div>
+      <h2>12,000+ 创作者的共同选择</h2>
+      <p class="section-desc">他们用墨智AI改变了创作方式，这是他们的真实反馈。</p>
+    </div>
+    <div class="testi-grid">
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">"用了墨智AI之后，我的公众号更新频率从每周1篇提升到了每天3篇，粉丝3个月涨了8万，真的太香了！"</p>
+        <div class="testi-author">
+          <div class="testi-avatar">李</div>
+          <div><div class="testi-name">李晓雯</div><div class="testi-role">美食博主 · 粉丝 82万</div></div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">"旗舰版的批量生成功能让我同时运营12个账号成为可能，我们团队的产出直接翻了5倍，ROI超乎想象。"</p>
+        <div class="testi-author">
+          <div class="testi-avatar">张</div>
+          <div><div class="testi-name">张宇航</div><div class="testi-role">MCN机构创始人</div></div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">"SEO优化功能太强了，我的小红书笔记在自然搜索里的排名直接上了第一页，每篇流量至少翻倍。"</p>
+        <div class="testi-author">
+          <div class="testi-avatar">王</div>
+          <div><div class="testi-name">王佳佳</div><div class="testi-role">时尚博主 · 小红书达人</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="container">
+    <div class="centered">
+      <div class="section-tag">✦ 常见问题</div>
+      <h2>你可能想知道的</h2>
+      <p class="section-desc">如果你还有其他问题，欢迎联系我们的客服团队。</p>
+    </div>
+    <div class="faq-list">
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">免费试用期结束后会自动扣费吗？<span class="arrow">▾</span></button>
+        <div class="faq-a">不会。7天试用期结束后，如果你不主动订购，账号将自动停用，不会产生任何费用。我们承诺完全透明，绝不设置暗扣。</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">生成的内容真的能通过平台原创检测吗？<span class="arrow">▾</span></button>
+        <div class="faq-a">是的。墨智AI采用自主研发的语义重构技术，每篇生成内容都经过多轮改写和原创度验证，确保通过微信、抖音、小红书等主流平台的原创检测。</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">可以随时升级或降级套餐吗？<span class="arrow">▾</span></button>
+        <div class="faq-a">完全可以。你可以在账号设置中随时调整套餐，升级立即生效，降级在下一个计费周期生效，差价会按比例结算。</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">旗舰版的API支持哪些接入方式？<span class="arrow">▾</span></button>
+        <div class="faq-a">旗舰版提供完整的REST API和Webhook支持，可与主流CMS系统、自动化工具（如Zapier、Make）以及自定义应用无缝集成。详细文档在购买后即可访问。</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">支持哪些付款方式？<span class="arrow">▾</span></button>
+        <div class="faq-a">支持微信支付、支付宝、银行卡（信用卡/借记卡）以及对公转账（旗舰版企业用户专属）。所有支付均通过加密通道处理，安全有保障。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA BANNER -->
+<section>
+  <div class="container">
+    <div class="cta-banner">
+      <h2>准备好开始了吗？</h2>
+      <p>免费试用7天，感受AI写作的力量。无需绑定信用卡，随时可以取消。</p>
+      <a href="order.html" class="btn-primary">立即免费试用 →</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">墨智AI</div>
+  <div class="footer-links">
+    <a href="#features">产品功能</a>
+    <a href="#pricing">价格方案</a>
+    <a href="#">帮助中心</a>
+    <a href="#">API文档</a>
+    <a href="#">关于我们</a>
+    <a href="#">联系我们</a>
+    <a href="#">用户协议</a>
+    <a href="#">隐私政策</a>
+  </div>
+  <p class="footer-copy">© 2025 墨智科技（深圳）有限公司 · 粤ICP备XXXXXXXX号</p>
+</footer>
+
+<script>
+  function toggleFaq(btn) {
+    const answer = btn.nextElementSibling;
+    const isOpen = btn.classList.contains('open');
+    document.querySelectorAll('.faq-q').forEach(q => {
+      q.classList.remove('open');
+      q.nextElementSibling.classList.remove('show');
+    });
+    if (!isOpen) {
+      btn.classList.add('open');
+      answer.classList.add('show');
+    }
+  }
+</script>
 </body>
 </html>

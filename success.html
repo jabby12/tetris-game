@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>订购成功 — 墨智AI</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --brand: #6C3BFF;
+      --brand-light: #8B5CF6;
+      --accent2: #10B981;
+      --bg: #0A0A0F;
+      --text: #F1F0FF;
+      --text-muted: #9C96C8;
+      --border: rgba(108,59,255,0.25);
+      --card-bg: rgba(26,26,40,0.9);
+      --radius: 16px;
+    }
+    body {
+      font-family: 'PingFang SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg); color: var(--text); min-height: 100vh;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 40px 24px;
+    }
+
+    /* CONFETTI */
+    .confetti-container { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+    .confetti-piece {
+      position: absolute; width: 10px; height: 10px; top: -20px;
+      animation: confettiFall linear forwards;
+      border-radius: 2px;
+    }
+    @keyframes confettiFall {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      80% { opacity: 1; }
+      100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+    }
+
+    /* CARD */
+    .success-card {
+      background: var(--card-bg); border: 1px solid var(--border);
+      border-radius: 24px; padding: 56px 48px;
+      max-width: 560px; width: 100%; text-align: center;
+      position: relative; z-index: 1;
+      animation: cardIn .6s cubic-bezier(.34,1.56,.64,1) forwards;
+    }
+    @keyframes cardIn { from { opacity:0; transform:scale(.85) translateY(20px); } to { opacity:1; transform:scale(1) translateY(0); } }
+
+    .success-icon {
+      width: 80px; height: 80px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent2), #059669);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 36px; margin: 0 auto 24px;
+      box-shadow: 0 0 40px rgba(16,185,129,0.4);
+      animation: iconPop .5s .3s cubic-bezier(.34,1.56,.64,1) both;
+    }
+    @keyframes iconPop { from { transform:scale(0); } to { transform:scale(1); } }
+
+    h1 { font-size: 32px; font-weight: 800; margin-bottom: 10px; letter-spacing: -.5px; }
+    .success-sub { color: var(--text-muted); font-size: 16px; line-height: 1.7; margin-bottom: 36px; }
+
+    /* ORDER DETAILS */
+    .order-details {
+      background: rgba(108,59,255,0.08); border: 1px solid var(--border);
+      border-radius: 12px; padding: 20px; margin-bottom: 32px; text-align: left;
+    }
+    .order-detail-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; font-size: 14px; }
+    .order-detail-row:not(:last-child) { border-bottom: 1px solid rgba(108,59,255,0.1); }
+    .detail-label { color: var(--text-muted); }
+    .detail-value { font-weight: 600; }
+    .order-id { font-size: 12px; color: var(--text-muted); font-family: monospace; }
+
+    /* NEXT STEPS */
+    .next-steps { text-align: left; margin-bottom: 36px; }
+    .next-steps h3 { font-size: 14px; font-weight: 600; color: var(--text-muted); margin-bottom: 14px; text-transform: uppercase; letter-spacing: .5px; }
+    .step-item { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
+    .step-num-sm {
+      width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+      background: linear-gradient(135deg, var(--brand), var(--brand-light));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 700;
+    }
+    .step-text { font-size: 14px; padding-top: 4px; }
+    .step-text strong { color: var(--text); display: block; margin-bottom: 2px; }
+    .step-text span { color: var(--text-muted); font-size: 13px; }
+
+    /* BUTTONS */
+    .btn-group { display: flex; gap: 12px; flex-direction: column; }
+    .btn-main {
+      display: block; width: 100%; padding: 15px;
+      background: linear-gradient(135deg, var(--brand), #EC4899);
+      color: #fff; border: none; border-radius: 50px;
+      font-size: 16px; font-weight: 700; cursor: pointer; text-decoration: none;
+      box-shadow: 0 6px 24px rgba(108,59,255,0.4); transition: all .25s; text-align: center;
+    }
+    .btn-main:hover { transform: translateY(-2px); box-shadow: 0 10px 32px rgba(108,59,255,0.55); }
+    .btn-outline {
+      display: block; width: 100%; padding: 14px;
+      background: transparent; color: var(--text);
+      border: 1.5px solid var(--border); border-radius: 50px;
+      font-size: 15px; font-weight: 600; cursor: pointer; text-decoration: none;
+      transition: all .25s; text-align: center;
+    }
+    .btn-outline:hover { border-color: var(--brand-light); background: rgba(108,59,255,0.08); }
+
+    /* FOOTER NOTE */
+    .footer-note { font-size: 12px; color: var(--text-muted); margin-top: 24px; line-height: 1.7; }
+    .footer-note a { color: var(--brand-light); text-decoration: none; }
+
+    .nav-logo {
+      font-size: 20px; font-weight: 800; margin-bottom: 32px;
+      background: linear-gradient(135deg, #A78BFA, #6C3BFF);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+
+    @media (max-width: 600px) {
+      .success-card { padding: 36px 24px; }
+      h1 { font-size: 26px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="confetti-container" id="confettiContainer"></div>
+
+<div class="nav-logo">墨智AI</div>
+
+<div class="success-card">
+  <div class="success-icon">✓</div>
+  <h1>订购成功！</h1>
+  <p class="success-sub" id="welcomeMsg">欢迎加入墨智AI！你的7天免费试用已激活，确认邮件已发送至你的邮箱。</p>
+
+  <div class="order-details">
+    <div class="order-detail-row">
+      <span class="detail-label">订购方案</span>
+      <span class="detail-value" id="detailPlan">专业版</span>
+    </div>
+    <div class="order-detail-row">
+      <span class="detail-label">计费周期</span>
+      <span class="detail-value" id="detailBilling">月付</span>
+    </div>
+    <div class="order-detail-row">
+      <span class="detail-label">试用期结束后</span>
+      <span class="detail-value" id="detailPrice">¥699/月</span>
+    </div>
+    <div class="order-detail-row">
+      <span class="detail-label">试用到期日</span>
+      <span class="detail-value" id="detailExpiry">—</span>
+    </div>
+    <div class="order-detail-row">
+      <span class="detail-label">订单号</span>
+      <span class="order-id" id="detailOrderId">MZ-20250325-XXXXXX</span>
+    </div>
+  </div>
+
+  <div class="next-steps">
+    <h3>接下来怎么做</h3>
+    <div class="step-item">
+      <div class="step-num-sm">1</div>
+      <div class="step-text">
+        <strong>查收确认邮件</strong>
+        <span>我们已发送账号激活链接到你的邮箱，请在24小时内点击激活。</span>
+      </div>
+    </div>
+    <div class="step-item">
+      <div class="step-num-sm">2</div>
+      <div class="step-text">
+        <strong>登录控制台</strong>
+        <span>激活后即可登录墨智AI控制台，开始体验全部功能。</span>
+      </div>
+    </div>
+    <div class="step-item">
+      <div class="step-num-sm">3</div>
+      <div class="step-text">
+        <strong>加入专属社群</strong>
+        <span>扫码加入墨智AI用户群，获取使用技巧、行业资讯和专属活动。</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="btn-group">
+    <a href="#" class="btn-main">进入墨智AI控制台 →</a>
+    <a href="index.html" class="btn-outline">返回首页</a>
+  </div>
+
+  <p class="footer-note">
+    如有任何问题，请联系客服：<a href="mailto:support@mozhi.ai">support@mozhi.ai</a> 或微信搜索 <strong>MoZhiAI客服</strong><br/>
+    试用期内随时可取消，不产生任何费用。
+  </p>
+</div>
+
+<script>
+  // Parse URL params
+  const p = new URLSearchParams(window.location.search);
+  const plan = p.get('plan') || 'pro';
+  const billing = p.get('billing') || 'monthly';
+  const price = p.get('price') || '699';
+  const name = decodeURIComponent(p.get('name') || '');
+  const email = decodeURIComponent(p.get('email') || '');
+
+  const planNames = { starter: '入门版', pro: '专业版', enterprise: '旗舰版' };
+
+  document.getElementById('detailPlan').textContent = planNames[plan] || plan;
+  document.getElementById('detailBilling').textContent = billing === 'yearly' ? '年付' : '月付';
+  document.getElementById('detailPrice').textContent = '¥' + price + '/月';
+
+  if (name) {
+    document.getElementById('welcomeMsg').textContent =
+      `${name}，欢迎加入墨智AI！你的7天免费试用已激活${email ? '，确认邮件已发送至 ' + email : ''}。`;
+  }
+
+  // Set trial expiry date (7 days from now)
+  const expiry = new Date();
+  expiry.setDate(expiry.getDate() + 7);
+  document.getElementById('detailExpiry').textContent = expiry.getFullYear() + '年' +
+    (expiry.getMonth()+1) + '月' + expiry.getDate() + '日';
+
+  // Generate random order ID
+  const orderId = 'MZ-' + new Date().toISOString().slice(0,10).replace(/-/g,'') + '-' +
+    Math.random().toString(36).toUpperCase().slice(2, 8);
+  document.getElementById('detailOrderId').textContent = orderId;
+
+  // Confetti
+  const colors = ['#6C3BFF','#A78BFA','#EC4899','#F59E0B','#10B981','#60A5FA','#FCD34D'];
+  const container = document.getElementById('confettiContainer');
+  for (let i = 0; i < 80; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    el.style.cssText = `
+      left: ${Math.random()*100}%;
+      background: ${colors[Math.floor(Math.random()*colors.length)]};
+      width: ${6 + Math.random()*8}px;
+      height: ${6 + Math.random()*8}px;
+      border-radius: ${Math.random() > 0.5 ? '50%' : '2px'};
+      animation-duration: ${2 + Math.random()*3}s;
+      animation-delay: ${Math.random()*1.5}s;
+      opacity: ${0.6 + Math.random()*0.4};
+    `;
+    container.appendChild(el);
+  }
+  // Remove confetti after animation
+  setTimeout(() => container.remove(), 6000);
+</script>
+</body>
+</html>
